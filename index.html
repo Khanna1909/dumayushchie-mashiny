@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Думающие машины</title>
+<meta name="description" content="Короткий интерактивный фильм об истории искусственного интеллекта: вехи, цифры, люди и как пользоваться ИИ сегодня.">
+<style>
+:root{--ink:#07060a;--bone:#f3ecf4;--dim:#b8aec0;--fuchsia:#ff4fae;--teal:#3fd6cc;--orange:#ff9a4d;--rule:rgba(243,236,244,.22);--display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color-scheme:dark}
+:root[data-theme="light"]{--ink:#07060a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ink:#07060a}}
+:root[data-theme="dark"]{--ink:#07060a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--bone);overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:1px solid var(--orange);outline-offset:4px}
+</style>
+</head>
+<body>
+<header>
+<div id="loader" style="position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 24px 40px;background:radial-gradient(120% 90% at 70% 30%,rgba(255,79,174,.18),rgba(7,6,10,0) 60%),radial-gradient(90% 70% at 20% 80%,rgba(63,214,204,.14),rgba(7,6,10,0) 60%),#07060a;transition:opacity 1.2s ease;">
+<div style="font-family:ui-monospace,Menlo,monospace;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:#b8aec0;margin-bottom:auto;">1943 &middot; 2026 &middot; Интерактивный фильм</div>
+<h1 style="font-family:'Iowan Old Style',Palatino,Georgia,serif;font-weight:400;font-size:clamp(2.6rem,11vw,6rem);line-height:.98;letter-spacing:-.02em;margin:0 0 .35em;">Думающие <em style="color:#ff4fae;">машины</em></h1>
+<p style="font-size:clamp(.95rem,3.8vw,1.15rem);line-height:1.5;opacity:.85;max-width:26em;margin:0 0 2rem;">Восемьдесят лет истории искусственного интеллекта: кто его создавал, зачем, какие были провалы и прорывы, и как пользоваться ИИ сегодня. Около пяти минут, с музыкой.</p>
+<button id="begin" type="button" style="align-self:flex-start;min-height:52px;padding:0 30px 0 26px;border:1px solid #ff9a4d;background:rgba(7,6,10,.45);font-size:.74rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;display:flex;align-items:center;gap:14px;">Начать &rarr;</button>
+<div style="margin-top:14px;font-size:.74rem;color:#b8aec0;">Нажмите или пробел, чтобы идти дальше. Свайп или стрелка влево, чтобы вернуться.</div>
+</div>
+</header>
+
+<style>
+#stage{position:fixed;inset:0;overflow:hidden;background:var(--ink)}
+.bg{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
+.bg.on{opacity:1}
+.bg img,.bg video{width:100%;height:100%;object-fit:cover;display:block}
+.bg img{animation:kb 22s ease-in-out infinite alternate;transform-origin:60% 40%}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
+#shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(7,6,10,.94),rgba(7,6,10,.72) 34%,rgba(7,6,10,.25) 66%,rgba(7,6,10,0)),linear-gradient(to bottom,rgba(7,6,10,.55),rgba(7,6,10,0) 24%)}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.4s ease .5s}
+#hud.on{opacity:1}
+#yr{position:absolute;top:calc(env(safe-area-inset-top,0px) + 18px);left:20px}
+#year{font-family:var(--display);font-size:clamp(1.7rem,6.4vw,2.4rem);line-height:1;color:var(--orange);font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(0,0,0,.6)}
+#loc{margin-top:9px;font-size:.6rem;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);text-shadow:0 0 12px rgba(0,0,0,.8)}
+#loc::before{content:"";display:block;width:18px;height:1px;background:var(--fuchsia);margin-bottom:8px}
+#mute{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;width:44px;height:44px;pointer-events:auto;display:grid;place-items:center;opacity:.7}
+#mute i{display:flex;gap:3px;align-items:center;height:14px}
+#mute i b{display:block;width:1.5px;height:100%;background:var(--bone);animation:bar 1.3s ease-in-out infinite}
+#mute i b:nth-child(2){animation-delay:-.4s}#mute i b:nth-child(3){animation-delay:-.8s}#mute i b:nth-child(4){animation-delay:-.2s}
+#mute.off i b{animation:none;transform:scaleY(.15)}
+@keyframes bar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+#cap{position:absolute;left:0;right:0;bottom:0;padding:0 20px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;gap:12px}
+#line{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(1.34rem,5.2vw,2.45rem);line-height:1.17;max-width:21em;text-wrap:balance;text-shadow:0 1px 22px rgba(0,0,0,.65)}
+#line .w{display:inline-block;opacity:0;transform:translateY(.3em);filter:blur(6px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1),filter .8s ease;white-space:pre}
+#line .w.on{opacity:1;transform:none;filter:none}
+#small{margin:0;font-size:clamp(.92rem,3.6vw,1.07rem);line-height:1.5;max-width:36em;opacity:0;transition:opacity .9s ease;text-shadow:0 0 14px rgba(0,0,0,.85)}
+#small.on{opacity:.92}
+#small b{color:var(--teal);font-weight:600}
+#extra{pointer-events:auto}
+#nav{display:flex;align-items:center;gap:10px;pointer-events:auto;height:32px;margin-left:-12px}
+#back{width:44px;height:44px;font-family:var(--mono);font-size:1.1rem;color:var(--dim)}
+#back:disabled{opacity:.15}
+#ticks{display:flex;gap:5px;align-items:center;flex-wrap:nowrap}
+#ticks button{width:14px;height:28px;position:relative}
+#ticks button::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--bone);opacity:.25}
+#ticks button.done::after{opacity:.6}
+#ticks button.cur::after{background:var(--fuchsia);opacity:1;height:2px}
+#hint{margin-left:auto;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+@media (min-width:800px){#cap{padding-left:44px;padding-bottom:28px}#yr{left:44px;top:34px}}
+@media (max-width:520px){#ticks{gap:2px}#ticks button{width:8px}#hint{display:none}}
+@media (prefers-reduced-motion:reduce){.bg img{animation:none}#line .w{transition-duration:.01s}#mute i b{animation:none}}
+</style>
+<div id="stage"><div id="bgs"></div><div id="shade"></div></div>
+<div id="hud">
+<div id="yr"><div id="year">1943</div><div id="loc">Чикаго</div></div>
+<button id="mute" type="button" aria-label="Включить или выключить музыку"><i><b></b><b></b><b></b><b></b></i></button>
+<div id="cap">
+<p id="line" aria-live="polite"></p>
+<p id="small"></p>
+<div id="extra"></div>
+<div id="nav"><button id="back" type="button" aria-label="Предыдущая сцена" disabled>&#8249;</button><div id="ticks"></div><span id="hint">Нажмите, чтобы продолжить</span></div>
+</div>
+</div>
+<video id="music" loop preload="auto" playsinline style="display:none"></video>
+
+<style>
+.rngw{display:flex;align-items:center;gap:12px;max-width:34rem}
+.rngw span{font-size:.6rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.rng{flex:1;appearance:none;-webkit-appearance:none;background:transparent;height:44px;margin:0;cursor:ew-resize}
+.rng::-webkit-slider-runnable-track{height:1px;background:var(--rule)}
+.rng::-moz-range-track{height:1px;background:var(--rule)}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:radial-gradient(circle,var(--orange) 0 4px,rgba(255,154,77,.16) 5px 100%);border:1px solid var(--orange)}
+.rng::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,var(--orange) 0 4px,rgba(255,154,77,.16) 5px 100%);border:1px solid var(--orange)}
+.big{font-family:var(--display);font-size:clamp(2rem,8vw,3.4rem);color:var(--orange);line-height:1}
+.big small{font-family:var(--sans);font-size:.8rem;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-left:8px}
+.ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-width:58rem;max-height:34vh;overflow:auto;padding-right:4px}
+.ppl button{text-align:left;padding:9px 11px;border:1px solid var(--rule);border-radius:10px;background:rgba(7,6,10,.55);font-size:.82rem;line-height:1.25}
+.ppl button b{display:block;font-weight:600}
+.ppl button span{color:var(--dim);font-size:.72rem}
+.ppl button.sel{border-color:var(--fuchsia);background:rgba(255,79,174,.14)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;max-width:58rem}
+.steps button{padding:8px 12px;border:1px solid var(--rule);border-radius:999px;background:rgba(7,6,10,.55);font-size:.8rem}
+.steps button.sel{border-color:var(--teal);background:rgba(63,214,204,.15);color:var(--teal)}
+</style>
+<style>
+.nw{white-space:nowrap}
+.bg.empty{background:radial-gradient(ellipse at 30% 40%,rgba(255,79,174,.28),transparent 60%),radial-gradient(ellipse at 75% 65%,rgba(63,214,204,.22),transparent 55%),#07060a}
+#imp{position:fixed;z-index:50;right:16px;top:16px;width:min(340px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:16px;border:1px solid var(--orange);border-radius:12px;background:rgba(7,6,10,.92);font-size:.85rem;line-height:1.4}
+#imp p{margin:.5em 0 .8em;color:var(--dim)}
+#imp button{min-height:44px;padding:0 16px;border:1px solid var(--orange);border-radius:999px;color:var(--orange)}
+#imp ol{margin:.8em 0 0;padding-left:1.2em;font-size:.78rem}
+#imp li.bad{color:var(--fuchsia)}
+</style>
+<script>
+"use strict";
+/* Медиа лежат в самой странице (вложения). Источник: копии на Google Диске владельца. */
+const DRIVE={
+ brain:["15_5fIcoJprNAdkWB8ivR5coSgQ0JFR7I","image/jpeg"],
+ neuron:["11ZycGPD7dtzkQ1sKFhxt5zQNA8dKzoQy","image/jpeg"],
+ perceptron:["1Ey6irPMFfpIJdQ0lObbBCs0BdDS8qYvW","image/jpeg"],
+ eliza:["10FftJdp7xOOAiudIimnXnUnyp_fGzMA9","image/jpeg"],
+ winter:["1q9yXfEV_sRpZG5g7z-wavSdkzcfF9XXe","image/jpeg"],
+ expert:["1p7zcjKJJrxqx1Lv4xWYiHtSy_7QkuNm6","image/jpeg"],
+ attention:["18uxktHFE4QUFWGBjFL4e8zoLalzcRLCJ","image/jpeg"],
+ today:["1TCcLXWA3ZU9VD38hqD8Aj4G-ovtfdl7b","image/jpeg"],
+ vTubes:["1avOvHQzCcND1r7qQnbA_IDrc90owzXAW","video/mp4"],
+ vDartmouth:["13UBxFQOFoTNDcBit1pHYIJxA8kEAy8rQ","video/mp4"],
+ vChess:["1X4KY5rpOhu1jB82D_tmL39-iesjvkMQG","video/mp4"],
+ vGpu:["1pSk89CIyaywFgMva3I8mRQ6uh6MwyXO5","video/mp4"],
+ vGo:["1HGff6GjA_ysBIGX5Xr5f08FIi2eUm7rN","video/mp4"],
+ vLlm:["1tLg-xbfgEpq3AJGb1V7zdPNOx2_sDxJF","video/mp4"],
+ music:["1mqPnn4vISWza72K13GhTdcnxv7ASKd2W","video/mp4"]
+};
+const BAKED={
+ brain:"media/brain.jpg",
+ neuron:"media/neuron.jpg",
+ perceptron:"media/perceptron.jpg",
+ eliza:"media/eliza.jpg",
+ winter:"media/winter.jpg",
+ expert:"media/expert.jpg",
+ attention:"media/attention.jpg",
+ today:"media/today.jpg",
+ vTubes:"media/vTubes.mp4",
+ vDartmouth:"media/vDartmouth.mp4",
+ vChess:"media/vChess.mp4",
+ vGpu:"media/vGpu.mp4",
+ vGo:"media/vGo.mp4",
+ vLlm:"media/vLlm.mp4",
+ music:"media/music.mp3"
+};
+const LSK="dm-media-v2";
+let saved={};try{saved=JSON.parse(localStorage.getItem(LSK)||"{}")}catch(e){}
+const M={};
+Object.keys(DRIVE).forEach(k=>{M[k]=BAKED[k]||saved[k]||""});
+const PEOPLE=[
+ ["Алан Тьюринг","математик, 1912–1954","Описал универсальную вычислительную машину и тест на «разумность». Зачем: хотел понять, что такое мышление и можно ли описать его математически."],
+ ["Джон Маккарти","Стэнфорд, MIT","Придумал термин «искусственный интеллект» и язык Lisp. Зачем: верил, что любой аспект интеллекта можно описать так точно, чтобы его воспроизвела машина."],
+ ["Марвин Минский","лаборатория ИИ MIT","Соорганизатор Дартмутского семинара, автор «общества разума». Зачем: строил модель мышления из множества простых процессов."],
+ ["Фрэнк Розенблатт","психолог, Корнелл","Создал перцептрон, предка нейросетей. Зачем: изучал, как учится мозг, и проверял теорию на машине."],
+ ["Джозеф Вейценбаум","MIT, автор ELIZA","Создал первого чат-бота и стал одним из первых критиков ИИ. Зачем: показал, как легко люди приписывают машине понимание."],
+ ["Вапник и Червоненкис","советские математики","Создали статистическую теорию обучения, Вапник позже метод опорных векторов. Зачем: искали строгий ответ, когда обученная машина верно работает на новых данных."],
+ ["Джеффри Хинтон","Нобелевская премия 2024","Десятилетиями развивал нейросети, когда в них почти не верили. Зачем: хотел понять, как на самом деле учится мозг. В 2023 году ушёл из Google, чтобы говорить о рисках ИИ."],
+ ["Ян Лекун","создатель сверточных сетей","Научил компьютеры видеть. Зачем: строить машины, которые понимают мир через наблюдение, как дети."],
+ ["Йошуа Бенджио","Монреаль, премия Тьюринга","Заложил основы нейросетевых языковых моделей. Зачем: научные вопросы о знании, а сегодня ещё и безопасность ИИ."],
+ ["Фэй-Фэй Ли","Стэнфорд","Создала ImageNet. Зачем: алгоритмам не хватало данных, и она дала им «учебник» из миллионов картинок."],
+ ["Демис Хассабис","DeepMind, Нобелевская премия 2024","AlphaGo и AlphaFold. Зачем: «решить интеллект» и с его помощью ускорять науку и медицину."],
+ ["Илья Суцкевер","соавтор AlexNet, OpenAI","Одна из ключевых фигур GPT, в 2024 году основал Safe Superintelligence. Зачем: верил в силу масштаба и хочет сделать сильный ИИ безопасным."],
+ ["Сэм Альтман","CEO OpenAI","Превратил исследования в массовые продукты. Зачем: заявленная цель OpenAI в том, чтобы общий ИИ принёс пользу человечеству."],
+ ["Дарио Амодеи","CEO Anthropic","В 2021 году основал Anthropic, компанию, которая делает Claude. Зачем: строить мощный ИИ с упором на надёжность и безопасность."]
+];
+const USE=[
+ ["Роль","Скажите, кем быть ИИ: «ты опытный методолог корпоративного обучения»."],
+ ["Задача","Одним предложением, что именно сделать."],
+ ["Контекст","Для кого, зачем, какие исходные данные."],
+ ["Формат","Таблица, список, объём, стиль."],
+ ["Ограничения","Чего избегать и на что опираться."],
+ ["Проверка","ИИ иногда уверенно выдумывает факты. Важное сверяйте с первоисточником."],
+ ["Данные","Не загружайте персональные данные и коммерческую тайну в сервисы без договора."]
+];
+const S=[
+ {y:1943,loc:"Чикаго",bg:"neuron",l:"Всё началось с нейрона, нарисованного на бумаге.",s:"Уоррен Маккаллок и Уолтер Питтс описали математическую модель нейрона и показали: сеть простых «переключателей» может выполнять логические операции."},
+ {y:1950,loc:"Манчестер",bg:"vTubes",fb:"brain",l:"«Могут ли машины думать?»",s:"Алан Тьюринг предложил вместо спора проверку: отличит ли человек машину от собеседника в переписке. Так появился <b>тест Тьюринга</b>."},
+ {y:1956,loc:"Дартмутский колледж",bg:"vDartmouth",fb:"neuron",l:"Летний семинар дал науке имя.",s:"Джон Маккарти, Марвин Минский, Клод Шеннон и Натаниэль Рочестер собрали учёных, чтобы «моделировать интеллект». Здесь впервые прозвучало <b>«искусственный интеллект»</b>."},
+ {y:1958,loc:"Корнеллская лаборатория",bg:"perceptron",l:"Машина впервые научилась сама.",s:"Перцептрон Фрэнка Розенблатта: камера из фотоэлементов и сотни проводов. Он учился различать простые изображения, а пресса обещала «электронный мозг»."},
+ {y:1966,loc:"MIT",bg:"eliza",l:"Первый чат-бот, и первое предупреждение.",s:"ELIZA Джозефа Вейценбаума изображала психотерапевта, переставляя слова собеседника. Люди доверяли ей личное, и это напугало самого автора."},
+ {y:1973,loc:"Великобритания",bg:"winter",l:"Обещания не сбылись. Наступила зима.",s:"После книги «Перцептроны» и доклада Лайтхилла деньги на ИИ урезали. Это <b>первая зима ИИ</b>: ожидания оказались выше возможностей компьютеров."},
+ {y:1986,loc:"Корпорации и университеты",bg:"expert",l:"Правила «если — то» и формула, которая всё изменит.",s:"Экспертные системы с тысячами правил помогали бизнесу, но были хрупкими, и в конце 80-х пришла <b>вторая зима</b>. В 1986 году Румельхарт, Хинтон и Уильямс показали <b>обратное распространение ошибки</b>, основу всех современных нейросетей."},
+ {y:1997,loc:"Нью-Йорк",bg:"vChess",fb:"expert",l:"Компьютер обыграл чемпиона мира.",s:"Deep Blue от IBM выиграл матч у Гарри Каспарова со счётом <b class='nw'>3,5:2,5</b>. Машина побеждала перебором ходов и мощью вычислений, а не обучением. Настоящий прорыв был ещё впереди."},
+ {y:2012,loc:"Торонто",bg:"vGpu",fb:"brain",l:"Видеокарты разбудили нейросети.",s:"Фэй-Фэй Ли собрала ImageNet из миллионов фото. Сеть AlexNet (Крижевский, Суцкевер, Хинтон) обучили на видеокартах. Сравните ошибки:",x:"alex"},
+ {y:2016,loc:"Сеул",bg:"vGo",fb:"attention",l:"Ход, которого не сделал бы человек.",s:"AlphaGo от DeepMind Демиса Хассабиса победила Ли Седоля со счётом <b class='nw'>4:1</b>. В древней настольной игре го возможных партий больше, чем атомов во Вселенной, поэтому все варианты перебрать нельзя. AlphaGo научилась играть сама, на миллионах партий."},
+ {y:2017,loc:"Google",bg:"attention",l:"«Внимание — это всё, что нужно».",s:"Восемь исследователей Google описали архитектуру <b>трансформер</b>: модель читает сразу весь текст и сама решает, какие слова связаны между собой. Буква T в названии GPT означает именно трансформер."},
+ {y:2020,loc:"Сан-Франциско",bg:"attention",l:"За два года модели выросли в тысячу раз.",s:"Двигайте ползунок: число параметров GPT, то есть «настроек», которые модель подбирает при обучении.",x:"growth"},
+ {y:2022,loc:"Весь мир",bg:"vLlm",fb:"brain",l:"30 ноября ИИ стал массовым.",s:"ChatGPT набрал около 100 млн пользователей примерно за два месяца (оценка UBS). К октябрю 2025 года, по данным OpenAI, им пользовались <b>800 млн человек в неделю</b>. Вслед за ним вышли Claude, Gemini и другие модели."},
+ {y:2024,loc:"Стокгольм",bg:"brain",l:"Нобелевские премии за ИИ.",s:"Хопфилд и Хинтон получили премию по физике, Хассабис и Джампер вместе с Дэвидом Бейкером по химии за AlphaFold. В Европе вступил в силу закон об ИИ, появились модели, которые рассуждают перед ответом."},
+ {y:2026,loc:"Сейчас",bg:"vLlm",fb:"attention",l:"От ответов к действиям: ИИ-агенты.",s:"Модели пишут и запускают код, работают с почтой, таблицами и браузером, выполняют многошаговые задачи. Открытые модели вроде DeepSeek-R1 сократили разрыв с закрытыми."},
+ {y:"Люди",loc:"Кто и зачем",bg:"brain",l:"Кто создавал ИИ и зачем.",s:"Нажмите на имя.",x:"people"},
+ {y:"Вы",loc:"Как пользоваться",bg:"today",l:"ИИ делает черновик. Решение остаётся за вами.",s:"Формула хорошего запроса. Нажимайте по шагам:",x:"use"}
+];
+const $=s=>document.querySelector(s);
+const bgs=$("#bgs"),line=$("#line"),small=$("#small"),extra=$("#extra"),ticks=$("#ticks"),back=$("#back"),music=$("#music"),mute=$("#mute");
+const layers={};
+function layer(key,fb){
+ const id=M[key]?key:(M[fb]?fb:"none:"+key);
+ if(layers[id])return layers[id];
+ const d=document.createElement("div");d.className="bg";
+ const src=M[id];
+ if(!src){d.classList.add("empty");}
+ else if(id!=="music"&&DRIVE[id]&&DRIVE[id][1].startsWith("video")){
+  const v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.preload="auto";
+  const fbk=(fb&&M[fb]&&fb!==id)?M[fb]:(M.brain||"");
+  if(fbk)v.poster=fbk;
+  v.onerror=()=>{if(!fbk)return;const i=document.createElement("img");i.src=fbk;i.alt="";v.replaceWith(i)};
+  d.appendChild(v);
+  if(src.startsWith("blob:"))v.src=src;
+  else fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{v.src=URL.createObjectURL(new Blob([b],{type:"video/mp4"}));if(d.classList.contains("on"))v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}).catch(()=>{v.src=src});
+ }
+ else{const i=document.createElement("img");i.src=src;i.alt="";i.decoding="async";d.appendChild(i);}
+ bgs.appendChild(d);layers[id]=d;return d;
+}
+function soundOn(){return !mute.classList.contains("off")}
+function mix(){const v=cur>=0&&layer(S[cur].bg,S[cur].fb).querySelector("video");
+ Object.values(layers).forEach(l=>{const x=l.querySelector("video");if(x)x.muted=true});
+ if(v&&soundOn()){v.muted=false;v.volume=1;music.volume=.25}else{music.volume=.55}ensureMusic()}
+S.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Сцена "+(i+1));b.onclick=e=>{e.stopPropagation();go(i)};ticks.appendChild(b);});
+let cur=-1,shownYear=1943;
+function animYear(to){
+ const el=$("#year");
+ if(typeof to!=="number"){el.textContent=to;return}
+ const from=typeof shownYear==="number"?shownYear:to,t0=performance.now(),d=900;
+ (function f(t){const k=Math.min(1,(t-t0)/d),e=k*k*(3-2*k);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0);
+ shownYear=to;
+}
+function words(txt){line.innerHTML="";txt.split(/(\s+)/).forEach((w,i)=>{const s=document.createElement("span");s.className="w";s.textContent=w;line.appendChild(s);setTimeout(()=>s.classList.add("on"),60+i*45)});}
+function go(i){
+ if(i<0||i>=S.length||i===cur)return;
+ cur=i;const s=S[i];
+ Object.values(layers).forEach(l=>{l.classList.remove("on");const v=l.querySelector("video");if(v)v.pause()});
+ const L=layer(s.bg,s.fb);L.classList.add("on");const v=L.querySelector("video");if(v){v.currentTime=0;mix();v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}else mix();
+ if(S[i+1])layer(S[i+1].bg,S[i+1].fb);
+ animYear(s.y);if(typeof s.y!=="number")shownYear=1943;
+ $("#loc").textContent=s.loc;
+ words(s.l);
+ small.classList.remove("on");small.innerHTML=s.s;setTimeout(()=>small.classList.add("on"),500);
+ extra.innerHTML="";if(s.x)X[s.x]();
+ [...ticks.children].forEach((b,k)=>{b.className=k<i?"done":k===i?"cur":""});
+ back.disabled=i===0;
+ $("#hint").textContent=i===S.length-1?"Конец фильма":"Нажмите, чтобы продолжить";
+}
+const X={
+ alex(){extra.innerHTML='<div class="rngw"><span>Лучший до</span><input class="rng" id="r" type="range" min="0" max="100" value="0" aria-label="Сравнить ошибку"><span>AlexNet</span></div><div class="big" id="o">26,2%<small>ошибка</small></div>';
+  const r=$("#r"),o=$("#o");r.oninput=()=>{const v=26.2+(15.3-26.2)*r.value/100;o.innerHTML=v.toFixed(1).replace(".",",")+"%<small>ошибка</small>"};},
+ growth(){const P=[["GPT-1 · 2018",117e6],["GPT-2 · 2019",1.5e9],["GPT-3 · 2020",175e9]];
+  extra.innerHTML='<div class="rngw"><span>2018</span><input class="rng" id="r" type="range" min="0" max="200" value="0" aria-label="Рост числа параметров"><span>2020</span></div><div class="big" id="o"></div>';
+  const r=$("#r"),o=$("#o");const f=()=>{const t=r.value/100,k=Math.min(1,Math.floor(t)),fr=t-k,a=Math.log10(P[k][1]),b=Math.log10(P[Math.min(2,k+1)][1]),n=Math.pow(10,a+(b-a)*fr);
+   const txt=n>=1e9?(n/1e9).toFixed(n<1e10?1:0).replace(".",",")+" млрд":Math.round(n/1e6)+" млн";o.innerHTML=txt+"<small>"+P[Math.round(t)][0]+"</small>"};r.oninput=f;f();},
+ people(){extra.innerHTML='<div class="ppl">'+PEOPLE.map((p,i)=>'<button type="button" data-i="'+i+'"><b>'+p[0]+'</b><span>'+p[1]+'</span></button>').join("")+'</div>';
+  extra.querySelectorAll("button").forEach(b=>b.onclick=e=>{e.stopPropagation();extra.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");const p=PEOPLE[b.dataset.i];small.innerHTML="<b>"+p[0]+".</b> "+p[2];});},
+ use(){extra.innerHTML='<div class="steps">'+USE.map((u,i)=>'<button type="button" data-i="'+i+'">'+(i+1)+". "+u[0]+'</button>').join("")+'</div>';
+  extra.querySelectorAll("button").forEach(b=>b.onclick=e=>{e.stopPropagation();extra.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");const u=USE[b.dataset.i];small.innerHTML="<b>"+u[0]+".</b> "+u[1];});}
+};
+const next=()=>go(cur+1),prev=()=>go(cur-1);
+$("#stage").addEventListener("click",next);
+$("#line").parentElement.addEventListener("click",e=>{if(e.target===line||e.target.closest("#line")||e.target===small)next()});
+back.onclick=e=>{e.stopPropagation();prev()};
+addEventListener("keydown",e=>{if(!started)return;if(e.key===" "||e.key==="ArrowRight"||e.key==="Enter"){if(e.target.tagName==="INPUT"&&e.key!==" ")return;e.preventDefault();next()}if(e.key==="ArrowLeft"&&e.target.tagName!=="INPUT")prev()});
+let tx=null;addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener("touchend",e=>{if(tx===null||!started)return;const dx=e.changedTouches[0].clientX-tx;if(dx>60&&e.target.tagName!=="INPUT")prev();tx=null},{passive:true});
+if(M.music)music.src=M.music;music.volume=.55;
+function ensureMusic(){if(started&&soundOn()&&music.src&&music.paused)music.play().catch(()=>{})}
+["pointerdown","keydown","touchstart","wheel"].forEach(t=>addEventListener(t,ensureMusic,{passive:true}));
+mute.onclick=e=>{e.stopPropagation();if(mute.classList.contains("off")){mute.classList.remove("off");if(music.src)music.play().catch(()=>{})}else{music.pause();mute.classList.add("off")}mix()};
+let started=false;
+$("#begin").onclick=()=>{started=true;$("#loader").style.opacity=0;$("#loader").style.pointerEvents="none";$("#hud").classList.add("on");if(music.src)music.play().catch(()=>{});go(0);};
+layer(S[0].bg,S[0].fb);layer(S[1].bg,S[1].fb);
+/* Однократная загрузка медиа владельцем: из Google Диска во вложения страницы */
+function rebuild(){bgs.innerHTML="";for(const k in layers)delete layers[k];const c=cur;cur=-1;if(started&&c>=0)go(c);else{layer(S[0].bg,S[0].fb)}}
+function findB64(o,best){best=best||"";if(typeof o==="string"){const t=o.replace(/^data:[^,]*,/,"");if(t.length>best.length&&/^[A-Za-z0-9+/=\s_-]+$/.test(t.slice(0,2000)))best=t;return best}
+ if(o&&typeof o==="object"){for(const k in o)best=findB64(o[k],best)}return best}
+function b64ToBlob(b,type){b=b.replace(/\s/g,"").replace(/-/g,"+").replace(/_/g,"/");const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type})}
+const NAMES={brain:"Кадр: мозг",neuron:"Кадр: нейрон",perceptron:"Кадр: перцептрон",eliza:"Кадр: ELIZA",winter:"Кадр: зима ИИ",expert:"Кадр: экспертные системы",attention:"Кадр: трансформер",today:"Кадр: сегодня",vTubes:"Видео: ламповые машины",vDartmouth:"Видео: Дартмут",vChess:"Видео: шахматы",vGpu:"Видео: видеокарта",vGo:"Видео: го",vLlm:"Видео: языковые модели",music:"Музыка"};
+(async()=>{
+ const missing=Object.keys(DRIVE).filter(k=>!BAKED[k]);
+ if(!missing.length||!window.claude||!claude.use)return;
+ const assets=await claude.use("assets").catch(()=>null);
+ if(!assets)return;
+ const box=document.createElement("div");box.id="imp";
+ box.innerHTML='<b>Подгружаю: '+missing.map(k=>NAMES[k]).join(', ')+'</b><button type="button" id="impgo" hidden>Перенести</button> <button type="button" id="impx" aria-label="Скрыть">Скрыть</button><ol id="implog"></ol>';
+ document.body.appendChild(box);
+ box.addEventListener("click",e=>e.stopPropagation());box.querySelector("#impx").onclick=()=>box.remove();
+ const log=box.querySelector("#implog");
+ const goBtn=box.querySelector("#impgo");goBtn.onclick=async ev=>{
+  ev.target.disabled=true;ev.target.textContent="Переношу…";
+  const mcp=await claude.use("mcp").catch(()=>null);
+  if(!mcp){ev.target.textContent="Нет доступа к Google Диску";return}
+  let ok=0;
+  for(const k of missing){
+   const li=document.createElement("li");li.textContent=NAMES[k]+": загружаю…";log.appendChild(li);
+   try{
+    const r=await mcp.callTool("Google Drive","download_file_content",{fileId:DRIVE[k][0]});
+    let b=findB64(r.structuredContent);b=findB64(r.content,b);
+    if(b.length<1000)throw{code:"no_data",message:"файл пришёл пустым"};
+    const blob=b64ToBlob(b,DRIVE[k][1]);
+    let url;
+    try{const a=await assets.upload(blob);url=a.url;saved[k]=url;localStorage.setItem(LSK,JSON.stringify(saved));li.textContent=NAMES[k]+": готово";ok++}
+    catch(e){url=URL.createObjectURL(blob);li.textContent=NAMES[k]+": играет сейчас, но не сохранилось ("+(e&&e.code||"ошибка")+")"}
+    M[k]=url;if(k==="music"){music.src=url;if(started&&soundOn())music.play().catch(()=>{})}
+    rebuild();
+   }catch(e){li.textContent=NAMES[k]+": не вышло ("+(e&&e.code||"ошибка")+(e&&e.message?": "+e.message:"")+")";li.className="bad"}
+  }
+  ev.target.textContent="Готово: "+ok+" из "+missing.length;if(ok===missing.length)setTimeout(()=>box.remove(),1500);else ev.target.hidden=false;
+ };
+ goBtn.click();
+})();
+</script>
+</body>
+</html>
