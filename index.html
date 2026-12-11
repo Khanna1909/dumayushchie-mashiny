@@ -116,6 +116,7 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--orange);outline
 const DRIVE={
  brain:["15_5fIcoJprNAdkWB8ivR5coSgQ0JFR7I","image/jpeg"],
  neuron:["11ZycGPD7dtzkQ1sKFhxt5zQNA8dKzoQy","image/jpeg"],
+ vNeuron:["","video/mp4"],
  perceptron:["1Ey6irPMFfpIJdQ0lObbBCs0BdDS8qYvW","image/jpeg"],
  eliza:["10FftJdp7xOOAiudIimnXnUnyp_fGzMA9","image/jpeg"],
  winter:["1q9yXfEV_sRpZG5g7z-wavSdkzcfF9XXe","image/jpeg"],
@@ -133,6 +134,7 @@ const DRIVE={
 const BAKED={
  brain:"media/brain.jpg",
  neuron:"media/neuron.jpg",
+ vNeuron:"media/vNeuron.mp4",
  perceptron:"media/perceptron.jpg",
  eliza:"media/eliza.jpg",
  winter:"media/winter.jpg",
@@ -177,7 +179,7 @@ const USE=[
  ["Данные","Не загружайте персональные данные и коммерческую тайну в сервисы без договора."]
 ];
 const S=[
- {y:1943,loc:"Чикаго",bg:"neuron",l:"Всё началось с нейрона, нарисованного на бумаге.",s:"Уоррен Маккаллок и Уолтер Питтс описали математическую модель нейрона и показали: сеть простых «переключателей» может выполнять логические операции."},
+ {y:1943,loc:"Чикаго",bg:"vNeuron",fb:"neuron",l:"Всё началось с нейрона, нарисованного на бумаге.",s:"Уоррен Маккаллок и Уолтер Питтс описали математическую модель нейрона и показали: сеть простых «переключателей» может выполнять логические операции."},
  {y:1950,loc:"Манчестер",bg:"vTubes",fb:"brain",l:"«Могут ли машины думать?»",s:"Алан Тьюринг предложил вместо спора проверку: отличит ли человек машину от собеседника в переписке. Так появился <b>тест Тьюринга</b>."},
  {y:1956,loc:"Дартмутский колледж",bg:"vDartmouth",fb:"neuron",l:"Летний семинар дал науке имя.",s:"Джон Маккарти, Марвин Минский, Клод Шеннон и Натаниэль Рочестер собрали учёных, чтобы «моделировать интеллект». Здесь впервые прозвучало <b>«искусственный интеллект»</b>."},
  {y:1958,loc:"Корнеллская лаборатория",bg:"perceptron",l:"Машина впервые научилась сама.",s:"Перцептрон Фрэнка Розенблатта: камера из фотоэлементов и сотни проводов. Он учился различать простые изображения, а пресса обещала «электронный мозг»."},
@@ -198,6 +200,7 @@ const S=[
 const $=s=>document.querySelector(s);
 const bgs=$("#bgs"),line=$("#line"),small=$("#small"),extra=$("#extra"),ticks=$("#ticks"),back=$("#back"),music=$("#music"),mute=$("#mute");
 const layers={};
+const SILENT=new Set(["vNeuron"]);
 function layer(key,fb){
  const id=M[key]?key:(M[fb]?fb:"none:"+key);
  if(layers[id])return layers[id];
@@ -205,7 +208,7 @@ function layer(key,fb){
  const src=M[id];
  if(!src){d.classList.add("empty");}
  else if(id!=="music"&&DRIVE[id]&&DRIVE[id][1].startsWith("video")){
-  const v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.preload="auto";
+  const v=document.createElement("video");if(SILENT.has(id))v.dataset.silent="1";v.muted=true;v.loop=true;v.playsInline=true;v.preload="auto";
   const fbk=(fb&&M[fb]&&fb!==id)?M[fb]:(M.brain||"");
   if(fbk)v.poster=fbk;
   v.onerror=()=>{if(!fbk)return;const i=document.createElement("img");i.src=fbk;i.alt="";v.replaceWith(i)};
@@ -219,7 +222,7 @@ function layer(key,fb){
 function soundOn(){return !mute.classList.contains("off")}
 function mix(){const v=cur>=0&&layer(S[cur].bg,S[cur].fb).querySelector("video");
  Object.values(layers).forEach(l=>{const x=l.querySelector("video");if(x)x.muted=true});
- if(v&&soundOn()){v.muted=false;v.volume=1;music.volume=.25}else{music.volume=.55}ensureMusic()}
+ if(v&&!v.dataset.silent&&soundOn()){v.muted=false;v.volume=1;music.volume=.25}else{music.volume=.55}ensureMusic()}
 S.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Сцена "+(i+1));b.onclick=e=>{e.stopPropagation();go(i)};ticks.appendChild(b);});
 let cur=-1,shownYear=1943;
 function animYear(to){
@@ -276,7 +279,7 @@ function rebuild(){bgs.innerHTML="";for(const k in layers)delete layers[k];const
 function findB64(o,best){best=best||"";if(typeof o==="string"){const t=o.replace(/^data:[^,]*,/,"");if(t.length>best.length&&/^[A-Za-z0-9+/=\s_-]+$/.test(t.slice(0,2000)))best=t;return best}
  if(o&&typeof o==="object"){for(const k in o)best=findB64(o[k],best)}return best}
 function b64ToBlob(b,type){b=b.replace(/\s/g,"").replace(/-/g,"+").replace(/_/g,"/");const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type})}
-const NAMES={brain:"Кадр: мозг",neuron:"Кадр: нейрон",perceptron:"Кадр: перцептрон",eliza:"Кадр: ELIZA",winter:"Кадр: зима ИИ",expert:"Кадр: экспертные системы",attention:"Кадр: трансформер",today:"Кадр: сегодня",vTubes:"Видео: ламповые машины",vDartmouth:"Видео: Дартмут",vChess:"Видео: шахматы",vGpu:"Видео: видеокарта",vGo:"Видео: го",vLlm:"Видео: языковые модели",music:"Музыка"};
+const NAMES={brain:"Кадр: мозг",neuron:"Кадр: нейрон",perceptron:"Кадр: перцептрон",eliza:"Кадр: ELIZA",winter:"Кадр: зима ИИ",expert:"Кадр: экспертные системы",attention:"Кадр: трансформер",today:"Кадр: сегодня",vTubes:"Видео: ламповые машины",vDartmouth:"Видео: Дартмут",vChess:"Видео: шахматы",vGpu:"Видео: видеокарта",vGo:"Видео: го",vLlm:"Видео: языковые модели",vNeuron:"Видео: нейрон",music:"Музыка"};
 (async()=>{
  const missing=Object.keys(DRIVE).filter(k=>!BAKED[k]);
  if(!missing.length||!window.claude||!claude.use)return;
